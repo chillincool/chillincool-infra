@@ -131,7 +131,7 @@ spec:
           gotenberg:
             image:
               repository: gotenberg/gotenberg
-              tag: 9.10.3@sha256:a7726e0f52a4344656031393f0f61fdf35cd28aaf697c7ac3aea9519d72d726e
+              tag: 9.13.0@sha256:5365650fad7b5e49bdff05b4a07486c64131c889008b0799a578c05132cded1f
             command: ["gotenberg", "--chromium-disable-javascript=true", "--chromium-allow-list=file:///tmp/.*"]
             securityContext:
               allowPrivilegeEscalation: false
