@@ -9,6 +9,7 @@ import json
 import os
 import ssl
 import threading
+import time
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -56,7 +57,9 @@ def job_manifest(alerts):
         "apiVersion": "batch/v1",
         "kind": "Job",
         "metadata": {
-            "generateName": "alert-triage-",
+            # A real name, not generateName: the volsync kopia-maintenance-nfs policy reads
+            # metadata.name on every Job and fails closed when it's missing
+            "name": f"alert-triage-{int(time.time())}",
             "labels": {APP_LABEL: APP},
             "annotations": {FINGERPRINTS: ",".join(a["fingerprint"] for a in alerts)},
         },
