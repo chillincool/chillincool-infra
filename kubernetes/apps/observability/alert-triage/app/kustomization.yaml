@@ -1,0 +1,17 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./externalsecret.yaml
+  - ./helmrelease.yaml
+  - ./ocirepository.yaml
+  - ./rbac.yaml
+configMapGenerator:
+  - name: alert-triage-configmap
+    files:
+      - prompt.md=./resources/prompt.md
+      - receiver.py=./resources/receiver.py
+      - triage.sh=./resources/triage.sh
+generatorOptions:
+  disableNameSuffixHash: true

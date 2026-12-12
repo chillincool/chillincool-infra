@@ -1,0 +1,116 @@
+---
+# The receiver only starts triage Jobs and reads them back to skip alerts it already handled
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: alert-triage-receiver
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: alert-triage-receiver
+rules:
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["get", "list", "create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: alert-triage-receiver
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: alert-triage-receiver
+subjects:
+  - kind: ServiceAccount
+    name: alert-triage-receiver
+---
+# Triage Jobs run Claude, which reads pod logs that anyone on the internet can influence
+# (user agents, torrent names). Read-only is enforced here, not by Claude's settings:
+# no verbs beyond get/list/watch, and no Secrets (the built-in view role leaves them out).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: alert-triage-job
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: alert-triage-view
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+  - kind: ServiceAccount
+    name: alert-triage-job
+    namespace: observability
+---
+# What view doesn't cover: cluster-scoped resources and CRDs that don't aggregate into it
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: alert-triage-reader
+rules:
+  - apiGroups: [""]
+    resources: ["nodes", "persistentvolumes", "namespaces"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["storage.k8s.io", "apiextensions.k8s.io", "metrics.k8s.io"]
+    resources: ["*"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups:
+      - cilium.io
+      - gateway.networking.k8s.io
+      - keda.sh
+      - longhorn.io
+      - monitoring.coreos.com
+      - postgresql.cnpg.io
+      - volsync.backube
+    resources: ["*"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: alert-triage-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: alert-triage-reader
+subjects:
+  - kind: ServiceAccount
+    name: alert-triage-job
+    namespace: observability
+---
+# Prometheus and VictoriaLogs through the API server proxy, so Claude doesn't need curl
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: alert-triage-query
+rules:
+  - apiGroups: [""]
+    resources: ["services/proxy"]
+    resourceNames: ["prometheus-operated:9090", "victoria-logs-server:9428"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: alert-triage-query
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: alert-triage-query
+subjects:
+  - kind: ServiceAccount
+    name: alert-triage-job
+---
+# os:reader can read node state and logs but can't change anything or read machine secrets
+apiVersion: talos.dev/v1alpha1
+kind: ServiceAccount
+metadata:
+  name: alert-triage-job
+spec:
+  roles:
+    - os:reader

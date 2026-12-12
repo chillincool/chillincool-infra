@@ -22,6 +22,18 @@ spec:
           - name: alertname
             value: Watchdog
             matchType: =
+      # Claude triage, alongside the normal notification (continue). Grouped by namespace
+      # so related alerts land in one Job; the receiver skips alerts it already handled.
+      - receiver: alert-triage
+        continue: true
+        groupBy:
+          - namespace
+        groupWait: 2m
+        repeatInterval: 168h
+        matchers:
+          - name: alertname
+            value: Watchdog|InfoInhibitor
+            matchType: "!~"
       - receiver: pushover
         matchers:
           - name: severity
@@ -48,6 +60,10 @@ spec:
           matchType: =
 
   receivers:
+    - name: alert-triage
+      webhookConfigs:
+        - url: http://alert-triage.observability.svc.cluster.local/alerts
+          sendResolved: false
     - name: blackhole
     - name: buddy-heartbeat
       webhookConfigs:

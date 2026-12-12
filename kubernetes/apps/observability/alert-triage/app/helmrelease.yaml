@@ -1,0 +1,81 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: alert-triage
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: alert-triage
+  interval: 1h
+  values:
+    controllers:
+      alert-triage:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        serviceAccount:
+          name: alert-triage-receiver
+        containers:
+          app:
+            image:
+              repository: docker.io/library/python
+              tag: 3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
+            env:
+              # Everything below is handed to the triage Jobs the receiver starts
+              JOB_IMAGE: docker.io/library/buildpack-deps:trixie-scm@sha256:23479f0336f9f8dca3bc45bb0d5ad61c47993892cc31248455e08f43117fb682
+              # Alertmanager retries the webhook while this many Jobs are running
+              MAX_ACTIVE: 2
+              # Finished Jobs are the record of handled alerts; one that fires again after this gets a new Job
+              JOB_TTL_SECONDS: 604800
+              CLAUDE_MODEL: sonnet
+              CLAUDE_VERSION: 2.1.332
+              # renovate: datasource=github-releases depName=fluxcd/flux2
+              FLUX_VERSION: 2.10.0
+              # renovate: datasource=github-releases depName=kubernetes/kubernetes
+              KUBECTL_VERSION: 1.37.2
+              # renovate: datasource=github-releases depName=siderolabs/talos
+              TALOSCTL_VERSION: 1.14.5
+            command:
+              - python
+              - /app/receiver.py
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: &port 8080
+                  periodSeconds: 30
+                  timeoutSeconds: 2
+                  failureThreshold: 3
+              readiness: *probes
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: ["ALL"]}
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 64Mi
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+    service:
+      app:
+        ports:
+          http:
+            port: 80
+            targetPort: *port
+    persistence:
+      scripts:
+        type: configMap
+        name: "{{ .Release.Name }}-configmap"
+        globalMounts:
+          - path: /app/receiver.py
+            subPath: receiver.py
