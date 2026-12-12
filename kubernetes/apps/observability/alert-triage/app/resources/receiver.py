@@ -7,6 +7,7 @@ Only the standard library, so it runs on the stock python image.
 
 import json
 import os
+import secrets
 import ssl
 import threading
 import time
@@ -59,7 +60,7 @@ def job_manifest(alerts):
         "metadata": {
             # A real name, not generateName: the volsync kopia-maintenance-nfs policy reads
             # metadata.name on every Job and fails closed when it's missing
-            "name": f"alert-triage-{int(time.time())}",
+            "name": f"alert-triage-{int(time.time())}-{secrets.token_hex(2)}",
             "labels": {APP_LABEL: APP},
             "annotations": {FINGERPRINTS: ",".join(a["fingerprint"] for a in alerts)},
         },
