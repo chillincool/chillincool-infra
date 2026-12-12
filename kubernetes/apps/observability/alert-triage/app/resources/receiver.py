@@ -25,7 +25,7 @@ FINGERPRINTS = "alert-triage/fingerprints"
 IGNORED = {"Watchdog", "InfoInhibitor"}
 MAX_ACTIVE = int(os.environ["MAX_ACTIVE"])
 JOB_TTL = int(os.environ["JOB_TTL_SECONDS"])
-PASSTHROUGH = ["CLAUDE_MODEL", "CLAUDE_VERSION", "FLUX_VERSION", "KUBECTL_VERSION", "TALOSCTL_VERSION"]
+PASSTHROUGH = ["CLAUDE_MODEL", "CLAUDE_VERSION", "FLUX_VERSION", "KUBECTL_VERSION"]
 
 lock = threading.Lock()
 
@@ -51,7 +51,6 @@ def job_manifest(alerts):
         {"name": "ALERT_NAMES", "value": ", ".join(names)},
         {"name": "HOME", "value": "/tmp/home"},
         {"name": "JOB_NAME", "valueFrom": {"fieldRef": {"fieldPath": "metadata.labels['job-name']"}}},
-        {"name": "NODE", "valueFrom": {"fieldRef": {"fieldPath": "status.hostIP"}}},
     ]
     return {
         "apiVersion": "batch/v1",
@@ -85,13 +84,11 @@ def job_manifest(alerts):
                         "resources": {"requests": {"cpu": "100m", "memory": "256Mi"}, "limits": {"memory": "1Gi"}},
                         "volumeMounts": [
                             {"name": "scripts", "mountPath": "/app", "readOnly": True},
-                            {"name": "talos", "mountPath": "/var/run/secrets/talos.dev", "readOnly": True},
                             {"name": "tmp", "mountPath": "/tmp"},
                         ],
                     }],
                     "volumes": [
                         {"name": "scripts", "configMap": {"name": "alert-triage-configmap"}},
-                        {"name": "talos", "secret": {"secretName": "alert-triage-job"}},
                         {"name": "tmp", "emptyDir": {}},
                     ],
                 },

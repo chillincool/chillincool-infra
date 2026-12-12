@@ -5,7 +5,8 @@ directory; read CLAUDE.md first, it describes the cluster and its known failure 
 
 You have read-only access and cannot change anything. Don't try.
 
-- kubectl, flux and talosctl (node already set). Put the subcommand first, for example
+- kubectl and flux. There is no talosctl; node state comes from kubectl and Prometheus
+  (node-exporter). Put the subcommand first, for example
   `kubectl get pods -n media`, not `kubectl -n media get pods`, or the command is denied.
 - Secrets are not readable.
 - Prometheus and VictoriaLogs go through the API server proxy:

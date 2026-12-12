@@ -34,8 +34,6 @@ spec:
               FLUX_VERSION: 2.10.0
               # renovate: datasource=github-releases depName=kubernetes/kubernetes
               KUBECTL_VERSION: 1.37.2
-              # renovate: datasource=github-releases depName=siderolabs/talos
-              TALOSCTL_VERSION: 1.14.5
             command:
               - python
               - /app/receiver.py
@@ -62,6 +60,7 @@ spec:
               limits:
                 memory: 64Mi
     defaultPodOptions:
+      automountServiceAccountToken: true
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
