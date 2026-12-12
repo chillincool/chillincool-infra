@@ -17,11 +17,21 @@ bin="${HOME}/bin"
 mkdir -p "${bin}"
 export PATH="${bin}:${HOME}/.local/bin:${PATH}"
 
+echo "Installing kubectl ${KUBECTL_VERSION}, flux ${FLUX_VERSION}, claude ${CLAUDE_VERSION}"
 curl -fsSL "https://dl.k8s.io/release/v${KUBECTL_VERSION}/bin/linux/amd64/kubectl" -o "${bin}/kubectl"
 curl -fsSL "https://github.com/fluxcd/flux2/releases/download/v${FLUX_VERSION}/flux_${FLUX_VERSION}_linux_amd64.tar.gz" | tar -xz -C "${bin}" flux
-chmod +x "${bin}/kubectl"
-curl -fsSL https://claude.ai/install.sh | bash -s "${CLAUDE_VERSION}" >/dev/null
 
+# The binary straight from the release bucket, checked against its manifest. claude.ai/install.sh
+# ends with `claude install`, whose environment checks fail in this container.
+url="https://downloads.claude.ai/claude-code-releases/${CLAUDE_VERSION}"
+manifest=$(curl -fsSL "${url}/manifest.json" | tr -d '\n')
+[[ ${manifest} =~ \"linux-x64\"[[:space:]]*:[[:space:]]*[{][^{}]*\"checksum\"[[:space:]]*:[[:space:]]*\"([a-f0-9]{64})\" ]]
+checksum="${BASH_REMATCH[1]}"
+curl -fsSL "${url}/linux-x64/claude" -o "${bin}/claude"
+echo "${checksum}  ${bin}/claude" | sha256sum -c --quiet
+chmod +x "${bin}/kubectl" "${bin}/claude"
+
+echo "Cloning repo"
 git clone --quiet --depth 1 https://github.com/chillincool/chillincool-infra "${HOME}/repo"
 printf '%s\n' "${ALERTS}" >"${HOME}/alerts.json"
 cd "${HOME}/repo"
