@@ -20,7 +20,7 @@ spec:
           app:
             image:
               repository: docker.io/library/python
-              tag: 3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
+              tag: 3.15-alpine@sha256:f45f653bdb4fe612ace86462b88f185fbcd54d2a000bff80be87fc09e1605732
             env:
               # Everything below is handed to the triage Jobs the receiver starts
               JOB_IMAGE: docker.io/library/buildpack-deps:trixie-scm@sha256:23479f0336f9f8dca3bc45bb0d5ad61c47993892cc31248455e08f43117fb682
