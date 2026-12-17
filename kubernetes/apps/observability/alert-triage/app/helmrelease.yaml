@@ -33,7 +33,7 @@ spec:
               # renovate: datasource=github-releases depName=fluxcd/flux2
               FLUX_VERSION: 2.10.0
               # renovate: datasource=github-releases depName=kubernetes/kubernetes
-              KUBECTL_VERSION: 1.37.4
+              KUBECTL_VERSION: 1.38.0
             command:
               - python
               - /app/receiver.py
