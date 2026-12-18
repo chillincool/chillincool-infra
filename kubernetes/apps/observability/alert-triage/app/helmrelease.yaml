@@ -31,7 +31,7 @@ spec:
               CLAUDE_MODEL: sonnet
               CLAUDE_VERSION: 2.1.332
               # renovate: datasource=github-releases depName=fluxcd/flux2
-              FLUX_VERSION: 2.10.0
+              FLUX_VERSION: 2.10.2
               # renovate: datasource=github-releases depName=kubernetes/kubernetes
               KUBECTL_VERSION: 1.37.4
             command:
