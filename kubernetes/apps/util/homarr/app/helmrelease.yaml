@@ -20,7 +20,7 @@ spec:
           nginx-dirs:
             image: &image
               repository: ghcr.io/homarr-labs/homarr
-              tag: v2.16.0@sha256:8f697d0d94c04170708d2ea0aa42420ace43ad741639dcb325e232bc1c8bcabc
+              tag: v2.17.0@sha256:dd2fcf688f8293711e87857d4aa07e5ecb5a891691b914bd3fbf0bc0f8393fae
             command:
               - sh
               - -c
