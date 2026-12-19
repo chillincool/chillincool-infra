@@ -23,7 +23,7 @@ spec:
               tag: 3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
             env:
               # Everything below is handed to the triage Jobs the receiver starts
-              JOB_IMAGE: docker.io/library/buildpack-deps:trixie-scm@sha256:23479f0336f9f8dca3bc45bb0d5ad61c47993892cc31248455e08f43117fb682
+              JOB_IMAGE: docker.io/library/buildpack-deps:trixie-scm@sha256:89616a31658cb4824ce7265ae639c9240d91662ac28a88538e644b5ae277e02f
               # Alertmanager retries the webhook while this many Jobs are running
               MAX_ACTIVE: 2
               # Finished Jobs are the record of handled alerts; one that fires again after this gets a new Job
