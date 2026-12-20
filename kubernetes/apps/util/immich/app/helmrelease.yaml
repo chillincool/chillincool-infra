@@ -10,12 +10,6 @@ spec:
     name: immich
   interval: 1h
   values:
-    controllers:
-      main:
-        containers:
-          main:
-            image:
-              tag: v4.0.0
     immich:
       metrics:
         enabled: true
