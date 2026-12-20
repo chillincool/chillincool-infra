@@ -15,7 +15,7 @@ spec:
         containers:
           main:
             image:
-              tag: v3.4.3
+              tag: v4.0.0
     immich:
       metrics:
         enabled: true
