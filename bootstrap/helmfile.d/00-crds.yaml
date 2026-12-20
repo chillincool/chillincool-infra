@@ -17,8 +17,8 @@ releases:
 
   - name: envoy-gateway
     namespace: network
-    chart: oci://mirror.gcr.io/envoyproxy/gateway-helm
-    version: v1.8.0
+    chart: oci://docker.io/envoyproxy/gateway-helm
+    version: v1.10.1
 
   - name: grafana-operator
     namespace: observability

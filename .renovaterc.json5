@@ -13,7 +13,9 @@
     ":semanticCommits",
     ":timezone(America/Chicago)",
   ],
-  dependencyDashboardTitle: "Renovate Dashboard 🤖",
+  dependencyDashboard: {
+    title: "Renovate Dashboard 🤖",
+  },
   packageRules: [
     {
       description: "MyAnonamouse only allows qBittorrent 5.2.x",
