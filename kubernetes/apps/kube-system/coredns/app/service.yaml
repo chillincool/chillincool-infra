@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/service-v1.json
+# chillincool.net resolver for the tailnet (Tailscale split DNS points here). Reached only through
+# the tailscale Connector, which advertises this IP; deny-world-to-pods keeps the LAN off it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: coredns-tailnet
+  annotations:
+    lbipam.cilium.io/ips: 10.60.60.53
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/instance: coredns
+    app.kubernetes.io/name: coredns
+    k8s-app: kube-dns
+  ports:
+    - name: dns
+      port: 53
+      protocol: UDP
+    - name: dns-tcp
+      port: 53
+      protocol: TCP
