@@ -6,7 +6,7 @@ metadata:
   name: paperless-ngx-db
 spec:
   instances: 1
-  imageName: ghcr.io/cloudnative-pg/postgresql:17.2-3
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.12-system-trixie@sha256:77d53da7ca4eb23b05f287b7976f3228e7e1b8fbbfe6767ba21cc16e9fe79c7d
   primaryUpdateStrategy: unsupervised
   storage:
     size: 10Gi
