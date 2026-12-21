@@ -64,14 +64,6 @@ spec:
           parentRefs:
             - name: envoy-internal
               namespace: network
-        tailscale:
-          annotations:
-            gatus.home-operations.com/enabled: "false"
-          hostnames:
-            - immich.chillincool.com
-          parentRefs:
-            - name: envoy-tailscale
-              namespace: network
 
     machine-learning:
       enabled: true

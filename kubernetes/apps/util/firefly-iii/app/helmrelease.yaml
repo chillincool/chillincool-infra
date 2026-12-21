@@ -182,52 +182,11 @@ spec:
             backendRefs:
               - name: firefly-iii-app
                 port: 8080
-      tailscale:
-        annotations:
-          gatus.home-operations.com/enabled: "false"
-        hostnames:
-          - firefly-iii.chillincool.com
-        parentRefs:
-          - name: envoy-tailscale
-            namespace: network
-        rules:
-          - backendRefs:
-              - name: firefly-iii-app
-                port: 8080
-      # Same as api, for the tailnet hostname
-      api-tailscale:
-        annotations:
-          gatus.home-operations.com/enabled: "false"
-        hostnames:
-          - firefly-iii.chillincool.com
-        parentRefs:
-          - name: envoy-tailscale
-            namespace: network
-        rules:
-          - matches:
-              - path:
-                  type: PathPrefix
-                  value: /api/
-            backendRefs:
-              - name: firefly-iii-app
-                port: 8080
       data-importer:
         hostnames:
           - firefly-import.chillincool.net
         parentRefs:
           - name: envoy-internal
-            namespace: network
-        rules:
-          - backendRefs:
-              - name: firefly-iii-data-importer
-                port: 8080
-      data-importer-tailscale:
-        annotations:
-          gatus.home-operations.com/enabled: "false"
-        hostnames:
-          - firefly-import.chillincool.com
-        parentRefs:
-          - name: envoy-tailscale
             namespace: network
         rules:
           - backendRefs:

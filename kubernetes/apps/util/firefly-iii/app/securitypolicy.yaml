@@ -1,51 +1,5 @@
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas-cvg.pages.dev/gateway.envoyproxy.io/securitypolicy_v1alpha1.json
-# Firefly III trusts the Remote-User header, so the tailscale route needs the same login as the
-# internal one. The oidc component only covers the route named after the app.
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: SecurityPolicy
-metadata:
-  name: firefly-iii-tailscale-auth
-spec:
-  targetRefs:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: firefly-iii-tailscale
-  oidc:
-    provider:
-      issuer: https://login.chillincool.net/realms/chillincool
-    clientID: firefly-iii
-    clientSecret:
-      name: firefly-iii-oidc-secret
-    redirectURL: https://firefly-iii.chillincool.com/oauth2/callback
-    forwardAccessToken: true
-  jwt:
-    providers:
-      - name: keycloak
-        issuer: https://login.chillincool.net/realms/chillincool
-        remoteJWKS:
-          uri: https://login.chillincool.net/realms/chillincool/protocol/openid-connect/certs
-        claimToHeaders:
-          - claim: preferred_username
-            header: Remote-User
-          - claim: email
-            header: Remote-Email
-  # Same role check as the oidc component
-  authorization:
-    defaultAction: Deny
-    rules:
-      - name: access
-        action: Allow
-        principal:
-          jwt:
-            provider: keycloak
-            claims:
-              - name: firefly-iii_roles
-                valueType: StringArray
-                values:
-                  - access
----
-# yaml-language-server: $schema=https://kubernetes-schemas-cvg.pages.dev/gateway.envoyproxy.io/securitypolicy_v1alpha1.json
 # The data importer holds a Firefly access token, so it gets the same login and role check as
 # Firefly itself, on the firefly-iii client
 apiVersion: gateway.envoyproxy.io/v1alpha1
@@ -64,44 +18,6 @@ spec:
     clientSecret:
       name: firefly-iii-oidc-secret
     redirectURL: https://firefly-import.chillincool.net/oauth2/callback
-    forwardAccessToken: true
-  jwt:
-    providers:
-      - name: keycloak
-        issuer: https://login.chillincool.net/realms/chillincool
-        remoteJWKS:
-          uri: https://login.chillincool.net/realms/chillincool/protocol/openid-connect/certs
-  authorization:
-    defaultAction: Deny
-    rules:
-      - name: access
-        action: Allow
-        principal:
-          jwt:
-            provider: keycloak
-            claims:
-              - name: firefly-iii_roles
-                valueType: StringArray
-                values:
-                  - access
----
-# yaml-language-server: $schema=https://kubernetes-schemas-cvg.pages.dev/gateway.envoyproxy.io/securitypolicy_v1alpha1.json
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: SecurityPolicy
-metadata:
-  name: firefly-iii-data-importer-tailscale-auth
-spec:
-  targetRefs:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: firefly-iii-data-importer-tailscale
-  oidc:
-    provider:
-      issuer: https://login.chillincool.net/realms/chillincool
-    clientID: firefly-iii
-    clientSecret:
-      name: firefly-iii-oidc-secret
-    redirectURL: https://firefly-import.chillincool.com/oauth2/callback
     forwardAccessToken: true
   jwt:
     providers:

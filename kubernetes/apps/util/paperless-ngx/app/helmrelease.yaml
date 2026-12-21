@@ -33,7 +33,7 @@ spec:
             env:
               # General
               PAPERLESS_URL: https://paperless.chillincool.net
-              PAPERLESS_ALLOWED_HOSTS: paperless.chillincool.net,paperless.chillincool.com
+              PAPERLESS_ALLOWED_HOSTS: paperless.chillincool.net
               PAPERLESS_PORT: &port 80
               PAPERLESS_TIME_ZONE: America/Chicago
               # Paths
@@ -162,14 +162,6 @@ spec:
           - paperless.chillincool.net
         parentRefs:
           - name: envoy-internal
-            namespace: network
-      tailscale:
-        annotations:
-          gatus.home-operations.com/enabled: "false"
-        hostnames:
-          - paperless.chillincool.com
-        parentRefs:
-          - name: envoy-tailscale
             namespace: network
     persistence:
       data:

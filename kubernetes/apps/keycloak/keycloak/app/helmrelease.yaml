@@ -152,29 +152,6 @@ spec:
           - backendRefs:
               - identifier: app
                 port: *port
-      tailscale:
-        annotations:
-          gatus.home-operations.com/enabled: "false"
-        hostnames:
-          - login.chillincool.com
-        parentRefs:
-          - name: envoy-tailscale
-            namespace: network
-        rules:
-          - filters:
-              - type: RequestRedirect
-                requestRedirect:
-                  path:
-                    type: ReplaceFullPath
-                    replaceFullPath: /realms/chillincool/account/
-                  statusCode: 302
-            matches:
-              - path:
-                  type: Exact
-                  value: /
-          - backendRefs:
-              - identifier: app
-                port: *port
       # Admin console and master realm: LAN only
       admin:
         annotations:
@@ -183,30 +160,6 @@ spec:
           - login-admin.chillincool.net
         parentRefs:
           - name: envoy-internal
-            namespace: network
-        rules:
-          - filters:
-              - type: RequestRedirect
-                requestRedirect:
-                  path:
-                    type: ReplaceFullPath
-                    replaceFullPath: /admin/master/console/
-                  statusCode: 302
-            matches:
-              - path:
-                  type: Exact
-                  value: /
-          - backendRefs:
-              - identifier: app
-                port: *port
-      # Admin console and master realm: tailnet only
-      admin-tailscale:
-        annotations:
-          gatus.home-operations.com/enabled: "false"
-        hostnames:
-          - login-admin.chillincool.com
-        parentRefs:
-          - name: envoy-tailscale
             namespace: network
         rules:
           - filters:
