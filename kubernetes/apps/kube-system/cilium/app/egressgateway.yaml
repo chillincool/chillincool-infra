@@ -64,10 +64,6 @@ spec:
           io.kubernetes.pod.namespace: observability
     - podSelector:
         matchLabels:
-          app.kubernetes.io/name: fluent-bit
-          io.kubernetes.pod.namespace: observability
-    - podSelector:
-        matchLabels:
           app.kubernetes.io/name: gatus
           io.kubernetes.pod.namespace: observability
   destinationCIDRs:
