@@ -87,6 +87,8 @@ spec:
                 service: *envoy
               - hostname: kromgo.chillincool.net
                 service: *envoy
+              # Keep public: Keycloak is the sign-in for Tailscale and Cloudflare, so it must be
+              # reachable from devices that aren't on the tailnet yet
               - hostname: login.chillincool.net
                 service: *envoy
               - hostname: status.chillincool.net
