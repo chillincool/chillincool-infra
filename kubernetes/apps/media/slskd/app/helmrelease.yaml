@@ -148,6 +148,9 @@ spec:
             #!/bin/sh
             # Parse JSON directly - jq handles unicode escapes like \u0027
             dir=$(printf '%s' "$SLSKD_SCRIPT_DATA" | jq -r .localDirectoryName)
+            # One track pulled out of an album is Explo's; it moves those itself
+            tracks=$(find "$dir" -maxdepth 1 -type f \( -iname '*.flac' -o -iname '*.mp3' -o -iname '*.m4a' -o -iname '*.ogg' -o -iname '*.opus' \) | wc -l)
+            [ "$tracks" -le 1 ] && exit 0
             encoded=$(printf '%s' "$dir" | jq -sRr @uri)
             wget -q -O/dev/null \
               --post-data "path=$encoded" \

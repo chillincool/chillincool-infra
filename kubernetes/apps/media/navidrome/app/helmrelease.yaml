@@ -15,6 +15,27 @@ spec:
       navidrome:
         annotations:
           reloader.stakater.com/auto: "true"
+        # Plugins are pinned here instead of uploaded by hand; their settings live in the DB
+        initContainers:
+          plugins:
+            image:
+              repository: docker.io/library/alpine
+              tag: 3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+            command:
+              - sh
+              - -ec
+              - |
+                fetch() {
+                  wget -q -O "/plugins/$1.ndp" "$2"
+                  echo "$3  /plugins/$1.ndp" | sha256sum -c -
+                }
+                fetch audiomuseai https://github.com/NeptuneHub/AudioMuse-AI-NV-plugin/releases/download/v12/audiomuseai.ndp da8512c4f3b2d3a58fea611e3ab36c7ad53e7ddc7c9d9b16231101ae98809ed8
+                fetch listenbrainz-daily-playlist https://github.com/kgarner7/navidrome-listenbrainz-daily-playlist/releases/download/v6.0.1/listenbrainz-daily-playlist.ndp ffab525ba5d26cd5ce7d99c3038542f718bdeb7fbeb626b355359bacdcdbf1eb
+                fetch navibeat-mixes https://github.com/nenadjokic/navibeat-mixes/releases/download/v0.9.35/navibeat-mixes.ndp 34d6db1166243f93c7f4291f2e589b98b3d73a46867dc59f6fa90c958d255f0a
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: ["ALL"]}
         containers:
           app:
             image:
@@ -27,6 +48,10 @@ spec:
               ND_SCANSCHEDULE: 1h
               ND_LOGLEVEL: info
               ND_PROMETHEUS_ENABLED: "true"
+              # First agent with an answer wins: AudioMuse for sound-alike songs, NaviBeat
+              # (your own play history) until AudioMuse has analysed the library
+              ND_AGENTS: audiomuseai,navibeat-mixes,lastfm,deezer,listenbrainz
+              ND_PLUGINS_FOLDER: /plugins
               ND_ENABLESHARING: "true"
               ND_REVERSEPROXYUSERHEADER: Remote-User
               ND_REVERSEPROXYWHITELIST: 10.42.0.0/16
@@ -128,5 +153,7 @@ spec:
         globalMounts:
           - path: /music
             readOnly: true
+      plugins:
+        type: emptyDir
       tmp:
         type: emptyDir

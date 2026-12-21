@@ -1,0 +1,86 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: explo
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: explo
+  interval: 1h
+  values:
+    controllers:
+      explo:
+        type: cronjob
+        cronjob:
+          # ListenBrainz rebuilds Weekly Exploration on Monday
+          schedule: 0 6 * * 2
+          timeZone: America/Chicago
+          backoffLimit: 0
+          concurrencyPolicy: Forbid
+          successfulJobsHistory: 1
+          failedJobsHistory: 1
+          ttlSecondsAfterFinished: 86400
+        containers:
+          app:
+            image:
+              repository: ghcr.io/lumepart/explo
+              tag: v1.2.0@sha256:680eac0592d013aac8768e2c3bae02345f74083f3a4585337420446764eb66fc
+            # Runs the binary directly. The image's start.sh is a root-only cron wrapper
+            # that also pip-upgrades yt-dlp on every start
+            command:
+              - /opt/explo/explo
+              - --config=/opt/explo/config/.env
+              - --playlist=weekly-exploration
+              # Each week replaces the last; keep a song by getting its album through slskd
+              - --clean-downloads
+            workingDir: /opt/explo
+            env:
+              TZ: America/Chicago
+              EXPLO_SYSTEM: subsonic
+              SYSTEM_URL: http://navidrome.media.svc.cluster.local
+              DOWNLOAD_SERVICES: slskd
+              # slskd runs with SLSKD_NO_AUTH, but Explo wants a key set
+              SLSKD_URL: http://slskd.media.svc.cluster.local
+              SLSKD_API_KEY: unused
+              SLSKD_DIR: /media/soulseek/complete/
+              SLSKD_MIGRATE_DOWNLOADS: "true"
+              SLSKD_KEEP_PERMISSIONS: "false"
+              # Navidrome sees this as /music/explo/<playlist>/
+              DOWNLOAD_DIR: /media/media/music/explo/
+              USE_SUBDIRECTORY: "true"
+            envFrom:
+              - secretRef:
+                  name: "{{ .Release.Name }}-secret"
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: ["ALL"]}
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 512Mi
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    persistence:
+      # Playlist cache and cover art; rebuilt each run
+      config:
+        type: emptyDir
+        globalMounts:
+          - path: /opt/explo/config
+      media:
+        type: nfs
+        server: dsm1.chillincool.net
+        path: /volume2/data
+        globalMounts:
+          - path: /media
+      tmp:
+        type: emptyDir

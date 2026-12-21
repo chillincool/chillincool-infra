@@ -10,12 +10,14 @@ components:
 resources:
   - ./namespace.yaml
   - ./agregarr/ks.yaml
+  - ./audiomuse/ks.yaml
   - ./autobrr/ks.yaml
   # - ./bazarr/ks.yaml
   - ./bookorbit/ks.yaml
   - ./brrpolice/ks.yaml
   - ./chaski/ks.yaml
   - ./cleanuparr/ks.yaml
+  - ./explo/ks.yaml
   - ./maintainerr/ks.yaml
   - ./navidrome/ks.yaml
   # - ./nzbget/ks.yaml

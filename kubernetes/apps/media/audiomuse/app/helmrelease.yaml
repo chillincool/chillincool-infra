@@ -1,0 +1,117 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: audiomuse
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: audiomuse
+  interval: 1h
+  values:
+    controllers:
+      audiomuse:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image: &image
+              repository: ghcr.io/neptunehub/audiomuse-ai
+              tag: 3.8.3@sha256:5e0a0fb254e6966799d2cac12aeb1e2a2122ab497946db4d7bfc5bc5517b5d47
+            env: &env
+              SERVICE_TYPE: flask
+              TZ: America/Chicago
+              # Navidrome, the API token and the login are set in the Setup Wizard and kept in the DB
+              POSTGRES_HOST: audiomuse-db-rw
+              POSTGRES_PORT: "5432"
+              POSTGRES_DB: audiomuse
+              POSTGRES_USER: audiomuse
+              POSTGRES_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: audiomuse-db-secret
+                    key: password
+              TEMP_DIR: /app/temp_audio
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: &port 8000
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness: *probes
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: *port
+                  failureThreshold: 60
+                  periodSeconds: 5
+            # The image has no non-root user and writes under /app (same as upstream's chart)
+            securityContext: &securityContext
+              runAsUser: 0
+              runAsGroup: 0
+              runAsNonRoot: false
+              allowPrivilegeEscalation: false
+              capabilities: {drop: ["ALL"]}
+            resources:
+              requests:
+                cpu: 50m
+                memory: 1Gi
+              limits:
+                memory: 4Gi
+      worker:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image: *image
+            env:
+              <<: *env
+              SERVICE_TYPE: worker
+            probes:
+              liveness:
+                enabled: false
+              readiness:
+                enabled: false
+              startup:
+                enabled: false
+            securityContext: *securityContext
+            resources:
+              requests:
+                cpu: 100m
+                memory: 1Gi
+              # Analysis takes every core it can see; it sizes its threads to this limit
+              limits:
+                cpu: 4
+                memory: 8Gi
+    service:
+      app:
+        controller: audiomuse
+        ports:
+          http:
+            port: *port
+    route:
+      app:
+        hostnames:
+          - "{{ .Release.Name }}.chillincool.net"
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: *port
+    persistence:
+      # Scratch only; all state is in Postgres. Songs are pulled from Navidrome into here
+      temp-audio:
+        type: emptyDir
+        globalMounts:
+          - path: /app/temp_audio
+      tmp:
+        type: emptyDir

@@ -1,0 +1,33 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas-cvg.pages.dev/postgresql.cnpg.io/cluster_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: audiomuse-db
+spec:
+  instances: 1
+  # AudioMuse-AI only supports PostgreSQL 15. No backups: everything in it can be rebuilt
+  # by re-running the analysis
+  imageName: ghcr.io/cloudnative-pg/postgresql:15-standard-trixie@sha256:d711f80123e12ff7f91d39ac4cfd30d60a40233edd0b0c38da48cb329f84e2b7
+  primaryUpdateStrategy: unsupervised
+  storage:
+    size: 5Gi
+    storageClass: longhorn
+  monitoring:
+    enablePodMonitor: true
+  bootstrap:
+    initdb:
+      database: audiomuse
+      owner: audiomuse
+      secret:
+        name: audiomuse-db-secret
+      # The app creates these on start too; done here so it never needs superuser
+      postInitApplicationSQL:
+        - CREATE EXTENSION IF NOT EXISTS unaccent;
+        - CREATE EXTENSION IF NOT EXISTS pg_trgm;
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
