@@ -71,14 +71,26 @@ spec:
       config:
         data:
           config.yaml: |-
+            # Only these hostnames are public. Everything else on envoy-external is unreachable
+            # through the tunnel; add a hostname here when a route should be public.
+            originRequest:
+              http2Origin: true
+              keepAliveTimeout: 3600s
+              originServerName: external.chillincool.net
+              tcpKeepAlive: 7200s
             ingress:
-              - hostname: "*.chillincool.net"
-                originRequest:
-                  http2Origin: true
-                  keepAliveTimeout: 3600s
-                  originServerName: external.chillincool.net
-                  tcpKeepAlive: 7200s
-                service: https://envoy-external.{{ .Release.Namespace }}.svc.cluster.local:443
+              - hostname: bookorbit.chillincool.net
+                service: &envoy https://envoy-external.{{ .Release.Namespace }}.svc.cluster.local:443
+              - hostname: flux-webhook.chillincool.net
+                service: *envoy
+              - hostname: gatus.chillincool.net
+                service: *envoy
+              - hostname: kromgo.chillincool.net
+                service: *envoy
+              - hostname: login.chillincool.net
+                service: *envoy
+              - hostname: status.chillincool.net
+                service: *envoy
               - service: http_status:404
     persistence:
       config-file:

@@ -117,12 +117,14 @@ spec:
         hostnames:
           - "{{ .Release.Name }}.chillincool.net"
         parentRefs:
-          - name: envoy-external
+          - name: envoy-internal
             namespace: network
         rules:
           - backendRefs:
               - identifier: app
                 port: *port
+      # Subsonic API and share links without Keycloak, so Subsonic apps can log in with their own
+      # credentials
       public:
         annotations:
           gatus.home-operations.com/endpoint: |-
@@ -130,7 +132,7 @@ spec:
         hostnames:
           - "{{ .Release.Name }}.chillincool.net"
         parentRefs:
-          - name: envoy-external
+          - name: envoy-internal
             namespace: network
         rules:
           - matches:

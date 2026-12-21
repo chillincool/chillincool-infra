@@ -171,10 +171,33 @@ spec:
         hostnames:
           - "{{ .Release.Name }}.chillincool.net"
         parentRefs:
-          - name: envoy-external
+          - name: envoy-internal
             namespace: network
         rules:
           - backendRefs:
+              - name: bookorbit-app
+                port: *port
+      # Only OPDS and KOReader sync are public, for KOReader on a Kindle without Tailscale.
+      # Both use Bookorbit's own credentials. Everything else on this hostname is internal.
+      public:
+        annotations:
+          gatus.home-operations.com/endpoint: |-
+            path: /api/v1/opds
+            conditions: ["[STATUS] == 401"]
+        hostnames:
+          - "{{ .Release.Name }}.chillincool.net"
+        parentRefs:
+          - name: envoy-external
+            namespace: network
+        rules:
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /api/v1/opds
+              - path:
+                  type: PathPrefix
+                  value: /api/v1/koreader
+            backendRefs:
               - name: bookorbit-app
                 port: *port
     persistence:

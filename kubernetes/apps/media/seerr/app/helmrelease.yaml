@@ -70,7 +70,7 @@ spec:
           - "{{ .Release.Name }}.chillincool.net"
           - requests.chillincool.net
         parentRefs:
-          - name: envoy-external
+          - name: envoy-internal
             namespace: network
     persistence:
       config:
