@@ -66,6 +66,8 @@ spec:
               limits:
                 memory: 4Gi
       worker:
+        # Each worker analyzes one album at a time; a second one doubles throughput
+        replicas: 2
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
