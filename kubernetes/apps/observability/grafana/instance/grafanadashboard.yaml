@@ -12,3 +12,45 @@ spec:
   configMapRef:
     name: grafana-dashboards
     key: home.json
+---
+# yaml-language-server: $schema=https://kubernetes-schemas-cvg.pages.dev/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: network
+spec:
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  folder: Home
+  configMapRef:
+    name: grafana-dashboards
+    key: network.json
+---
+# yaml-language-server: $schema=https://kubernetes-schemas-cvg.pages.dev/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: storage
+spec:
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  folder: Home
+  configMapRef:
+    name: grafana-dashboards
+    key: storage.json
+---
+# yaml-language-server: $schema=https://kubernetes-schemas-cvg.pages.dev/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: security
+spec:
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  folder: Home
+  configMapRef:
+    name: grafana-dashboards
+    key: security.json

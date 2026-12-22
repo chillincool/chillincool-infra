@@ -11,5 +11,8 @@ configMapGenerator:
   - name: grafana-dashboards
     files:
       - home.json=./resources/home.json
+      - network.json=./resources/network.json
+      - security.json=./resources/security.json
+      - storage.json=./resources/storage.json
 generatorOptions:
   disableNameSuffixHash: true
