@@ -34,6 +34,13 @@ kind: ServiceAccount
 metadata:
   name: alert-triage-job
 ---
+# Same read-only access for the note-triage workers on the dev box. The launcher there mints a
+# short-lived token for this account (kubectl create token), so workers never get the admin cert
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: triage-worker
+---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
@@ -45,6 +52,9 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: alert-triage-job
+    namespace: observability
+  - kind: ServiceAccount
+    name: triage-worker
     namespace: observability
 ---
 # What view doesn't cover: cluster-scoped resources and CRDs that don't aggregate into it
@@ -81,6 +91,9 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: alert-triage-job
+    namespace: observability
+  - kind: ServiceAccount
+    name: triage-worker
     namespace: observability
 ---
 # Prometheus and VictoriaLogs through the API server proxy, so Claude doesn't need curl
