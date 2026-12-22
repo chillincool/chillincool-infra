@@ -58,6 +58,13 @@ spec:
         ruleSelectorNilUsesHelmValues: false
         scrapeConfigSelectorNilUsesHelmValues: false
         serviceMonitorSelectorNilUsesHelmValues: false
+        # Community dashboards (k8s-views, Envoy) filter on a cluster label and show "No data" without one
+        scrapeClasses:
+          - name: default
+            default: true
+            relabelings:
+              - targetLabel: cluster
+                replacement: chillincool
         retention: 14d
         retentionSize: 20GB
         resources:
