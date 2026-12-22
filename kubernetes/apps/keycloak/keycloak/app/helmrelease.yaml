@@ -38,8 +38,12 @@ spec:
               KC_PROXY_HEADERS: xforwarded
               KC_HEALTH_ENABLED: "true"
               KC_METRICS_ENABLED: "true"
+              # keycloak_user_events_total (logins, failures) for the Security dashboard; clientId adds a
+              # per-app label, fine with a handful of clients
+              KC_EVENT_METRICS_USER_ENABLED: "true"
+              KC_EVENT_METRICS_USER_TAGS: realm,clientId
               KC_LOG_LEVEL: info
-              KC_FEATURES: token-exchange,admin-fine-grained-authz
+              KC_FEATURES: token-exchange,admin-fine-grained-authz,user-event-metrics
               # One replica, so no clustering. With the default clustered cache, each Recreate rollout
               # left the old pod in the jgroups_ping table and the new pod logged a split-brain error.
               KC_CACHE: local
