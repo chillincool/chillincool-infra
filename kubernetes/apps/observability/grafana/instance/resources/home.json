@@ -957,10 +957,10 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Base backups go to Cloudflare R2 nightly; WAL is archived continuously. 'Restore window' is how far back a point-in-time restore can go. audiomuse has no backups on purpose.",
+      "description": "Base backups go to Cloudflare R2 nightly; WAL is archived continuously. 'Restore window' is how far back a point-in-time restore can go. audiomuse has no backups on purpose. R2 columns are per bucket; the bottom row totals them against the free tier: 10 GB storage, 1M Class A (writes, lists) and 10M Class B (reads) a month. Monthly operations are projected from the average of the last 7 complete days (UTC).",
       "gridPos": {
-        "h": 8,
-        "w": 24,
+        "h": 9,
+        "w": 20,
         "x": 0,
         "y": 18
       },
@@ -1036,6 +1036,42 @@
           "instant": true,
           "range": false,
           "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "label_replace(sum by (bucket) (cloudflare_r2_storage_bytes), \"db\", \"$1\", \"bucket\", \"(.+)\")",
+          "refId": "G",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "label_replace((avg_over_time((sum by (bucket) (max_over_time(cloudflare_r2_operation_count{operation!~\"HeadBucket|HeadObject|GetObject|UsageSummary|GetBucketEncryption|GetBucketLocation|GetBucketCors|GetBucketLifecycleConfiguration|Delete.*|AbortMultipartUpload\", bucket!=\"\"}[1d])))[7d:1d]) * 30) or (sum by (bucket) (cloudflare_r2_operation_count{operation!~\"HeadBucket|HeadObject|GetObject|UsageSummary|GetBucketEncryption|GetBucketLocation|GetBucketCors|GetBucketLifecycleConfiguration|Delete.*|AbortMultipartUpload\", bucket!=\"\"}) / scalar(clamp_min(vector((time() % 86400) / 86400), 0.04)) * 30), \"db\", \"$1\", \"bucket\", \"(.+)\")",
+          "refId": "H",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "label_replace((avg_over_time((sum by (bucket) (max_over_time(cloudflare_r2_operation_count{operation=~\"HeadBucket|HeadObject|GetObject|UsageSummary|GetBucketEncryption|GetBucketLocation|GetBucketCors|GetBucketLifecycleConfiguration\", bucket!=\"\"}[1d])))[7d:1d]) * 30) or (sum by (bucket) (cloudflare_r2_operation_count{operation=~\"HeadBucket|HeadObject|GetObject|UsageSummary|GetBucketEncryption|GetBucketLocation|GetBucketCors|GetBucketLifecycleConfiguration\", bucket!=\"\"}) / scalar(clamp_min(vector((time() % 86400) / 86400), 0.04)) * 30), \"db\", \"$1\", \"bucket\", \"(.+)\")",
+          "refId": "I",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
         }
       ],
       "transformations": [
@@ -1048,7 +1084,8 @@
           "options": {
             "excludeByName": {
               "Time": true,
-              "Value #F": true
+              "Value #F": true,
+              "bucket": true
             },
             "renameByName": {
               "db": "Database",
@@ -1057,7 +1094,10 @@
               "Value #C": "WAL archiving",
               "Value #D": "Restore window",
               "Value #E": "Size",
-              "full": "Postgres"
+              "full": "Postgres",
+              "Value #G": "R2 storage",
+              "Value #H": "R2 Class A / month",
+              "Value #I": "R2 Class B / month"
             },
             "indexByName": {
               "db": 0,
@@ -1066,7 +1106,10 @@
               "Value #B": 3,
               "Value #C": 4,
               "Value #D": 5,
-              "Value #E": 6
+              "Value #E": 6,
+              "Value #G": 7,
+              "Value #H": 8,
+              "Value #I": 9
             }
           }
         }
@@ -1238,6 +1281,95 @@
                 "value": "bytes"
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "R2 storage"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "decbytes"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "-",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "R2 Class A / month"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "-",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "R2 Class B / month"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "-",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -1251,16 +1383,91 @@
           }
         ],
         "footer": {
-          "show": false,
+          "show": true,
           "reducer": [
             "sum"
           ],
-          "fields": ""
+          "fields": [
+            "Size",
+            "R2 storage",
+            "R2 Class A / month",
+            "R2 Class B / month"
+          ]
         }
       }
     },
     {
       "id": 17,
+      "type": "stat",
+      "title": "Estimated R2 bill / month",
+      "description": "Storage, Class A and Class B above the free tier, for the whole account, at the 2027 storage price ($0.0185/GB-month). Egress is free. Cloudflare rounds each item up when it bills, so anything above $0 means a bill.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 4,
+        "x": 20,
+        "y": 18
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "clamp_min(sum(cloudflare_r2_storage_total_bytes) / 1e9 - 10, 0) * 0.0185 + clamp_min(((avg_over_time((sum (max_over_time(cloudflare_r2_operation_count{operation!~\"HeadBucket|HeadObject|GetObject|UsageSummary|GetBucketEncryption|GetBucketLocation|GetBucketCors|GetBucketLifecycleConfiguration|Delete.*|AbortMultipartUpload\"}[1d])))[7d:1d]) * 30) or (sum (cloudflare_r2_operation_count{operation!~\"HeadBucket|HeadObject|GetObject|UsageSummary|GetBucketEncryption|GetBucketLocation|GetBucketCors|GetBucketLifecycleConfiguration|Delete.*|AbortMultipartUpload\"}) / scalar(clamp_min(vector((time() % 86400) / 86400), 0.04)) * 30)) - 1e6, 0) / 1e6 * 4.50 + clamp_min(((avg_over_time((sum (max_over_time(cloudflare_r2_operation_count{operation=~\"HeadBucket|HeadObject|GetObject|UsageSummary|GetBucketEncryption|GetBucketLocation|GetBucketCors|GetBucketLifecycleConfiguration\"}[1d])))[7d:1d]) * 30) or (sum (cloudflare_r2_operation_count{operation=~\"HeadBucket|HeadObject|GetObject|UsageSummary|GetBucketEncryption|GetBucketLocation|GetBucketCors|GetBucketLifecycleConfiguration\"}) / scalar(clamp_min(vector((time() % 86400) / 86400), 0.04)) * 30)) - 1e7, 0) / 1e6 * 0.36",
+          "refId": "A",
+          "legendFormat": "",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "links": [],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.01
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 18,
       "type": "row",
       "title": "App backups (VolSync \u2192 Kopia)",
       "collapsed": false,
@@ -1269,11 +1476,11 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 26
+        "y": 27
       }
     },
     {
-      "id": 18,
+      "id": 19,
       "type": "stat",
       "title": "Apps out of sync",
       "description": "Apps whose last scheduled backup didn't complete on time.",
@@ -1285,7 +1492,7 @@
         "h": 4,
         "w": 8,
         "x": 0,
-        "y": 27
+        "y": 28
       },
       "targets": [
         {
@@ -1348,7 +1555,7 @@
       }
     },
     {
-      "id": 19,
+      "id": 20,
       "type": "stat",
       "title": "Missed schedules (24h)",
       "description": "",
@@ -1360,7 +1567,7 @@
         "h": 4,
         "w": 8,
         "x": 8,
-        "y": 27
+        "y": 28
       },
       "targets": [
         {
@@ -1423,7 +1630,7 @@
       }
     },
     {
-      "id": 20,
+      "id": 21,
       "type": "stat",
       "title": "Apps backed up",
       "description": "Number of apps with a VolSync backup.",
@@ -1435,7 +1642,7 @@
         "h": 4,
         "w": 8,
         "x": 16,
-        "y": 27
+        "y": 28
       },
       "targets": [
         {
@@ -1467,310 +1674,6 @@
           "color": {
             "mode": "thresholds"
           }
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "textMode": "value",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "orientation": "auto",
-        "wideLayout": true,
-        "showPercentChange": false
-      }
-    },
-    {
-      "id": 21,
-      "type": "row",
-      "title": "Cloudflare R2 (Postgres backups)",
-      "collapsed": false,
-      "panels": [],
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 31
-      }
-    },
-    {
-      "id": 22,
-      "type": "stat",
-      "title": "Storage (10 GB free)",
-      "description": "Billed as the average of each day's peak over the month. 10 GB-month free, then $0.0185/GB-month.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 0,
-        "y": 32
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "sum(cloudflare_r2_storage_total_bytes)",
-          "refId": "A",
-          "legendFormat": "",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "links": [],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "decbytes",
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 8000000000.0
-              },
-              {
-                "color": "red",
-                "value": 10000000000.0
-              }
-            ]
-          },
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "textMode": "value",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "orientation": "auto",
-        "wideLayout": true,
-        "showPercentChange": false
-      }
-    },
-    {
-      "id": 23,
-      "type": "stat",
-      "title": "Class A ops / month (1M free)",
-      "description": "Writes and lists (PutObject, ListObjects, multipart uploads). $4.50 per million over the free 1M. Projected from the average of the last 7 complete days (UTC). Only the Postgres backups (CNPG base backups and WAL) use R2.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 6,
-        "y": 32
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "(avg_over_time((sum(max_over_time(cloudflare_r2_operation_count{operation!~\"HeadBucket|HeadObject|GetObject|UsageSummary|GetBucketEncryption|GetBucketLocation|GetBucketCors|GetBucketLifecycleConfiguration|Delete.*|AbortMultipartUpload\"}[1d])))[7d:1d]) * 30) or (sum(cloudflare_r2_operation_count{operation!~\"HeadBucket|HeadObject|GetObject|UsageSummary|GetBucketEncryption|GetBucketLocation|GetBucketCors|GetBucketLifecycleConfiguration|Delete.*|AbortMultipartUpload\"}) / clamp_min(vector((time() % 86400) / 86400), 0.04) * 30)",
-          "refId": "A",
-          "legendFormat": "",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "links": [],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 800000.0
-              },
-              {
-                "color": "red",
-                "value": 1000000.0
-              }
-            ]
-          },
-          "color": {
-            "mode": "thresholds"
-          },
-          "decimals": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "textMode": "value",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "orientation": "auto",
-        "wideLayout": true,
-        "showPercentChange": false
-      }
-    },
-    {
-      "id": 24,
-      "type": "stat",
-      "title": "Class B ops / month (10M free)",
-      "description": "Reads (GetObject, HeadObject, HeadBucket). $0.36 per million over the free 10M. Projected from the average of the last 7 complete days (UTC). Only the Postgres backups (CNPG base backups and WAL) use R2.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 12,
-        "y": 32
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "(avg_over_time((sum(max_over_time(cloudflare_r2_operation_count{operation=~\"HeadBucket|HeadObject|GetObject|UsageSummary|GetBucketEncryption|GetBucketLocation|GetBucketCors|GetBucketLifecycleConfiguration\"}[1d])))[7d:1d]) * 30) or (sum(cloudflare_r2_operation_count{operation=~\"HeadBucket|HeadObject|GetObject|UsageSummary|GetBucketEncryption|GetBucketLocation|GetBucketCors|GetBucketLifecycleConfiguration\"}) / clamp_min(vector((time() % 86400) / 86400), 0.04) * 30)",
-          "refId": "A",
-          "legendFormat": "",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "links": [],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 8000000.0
-              },
-              {
-                "color": "red",
-                "value": 10000000.0
-              }
-            ]
-          },
-          "color": {
-            "mode": "thresholds"
-          },
-          "decimals": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "textMode": "value",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "orientation": "auto",
-        "wideLayout": true,
-        "showPercentChange": false
-      }
-    },
-    {
-      "id": 25,
-      "type": "stat",
-      "title": "Estimated bill / month",
-      "description": "Storage, Class A and Class B above the free tier, at the 2027 storage price. Egress is free. Cloudflare rounds each item up when it bills, so treat anything above $0 as 'will be billed'.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 18,
-        "y": 32
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "clamp_min(sum(cloudflare_r2_storage_total_bytes) / 1e9 - 10, 0) * 0.0185 + clamp_min(((avg_over_time((sum(max_over_time(cloudflare_r2_operation_count{operation!~\"HeadBucket|HeadObject|GetObject|UsageSummary|GetBucketEncryption|GetBucketLocation|GetBucketCors|GetBucketLifecycleConfiguration|Delete.*|AbortMultipartUpload\"}[1d])))[7d:1d]) * 30) or (sum(cloudflare_r2_operation_count{operation!~\"HeadBucket|HeadObject|GetObject|UsageSummary|GetBucketEncryption|GetBucketLocation|GetBucketCors|GetBucketLifecycleConfiguration|Delete.*|AbortMultipartUpload\"}) / clamp_min(vector((time() % 86400) / 86400), 0.04) * 30)) - 1e6, 0) / 1e6 * 4.50 + clamp_min(((avg_over_time((sum(max_over_time(cloudflare_r2_operation_count{operation=~\"HeadBucket|HeadObject|GetObject|UsageSummary|GetBucketEncryption|GetBucketLocation|GetBucketCors|GetBucketLifecycleConfiguration\"}[1d])))[7d:1d]) * 30) or (sum(cloudflare_r2_operation_count{operation=~\"HeadBucket|HeadObject|GetObject|UsageSummary|GetBucketEncryption|GetBucketLocation|GetBucketCors|GetBucketLifecycleConfiguration\"}) / clamp_min(vector((time() % 86400) / 86400), 0.04) * 30)) - 1e7, 0) / 1e6 * 0.36",
-          "refId": "A",
-          "legendFormat": "",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "links": [],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "currencyUSD",
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 0.01
-              }
-            ]
-          },
-          "color": {
-            "mode": "thresholds"
-          },
-          "decimals": 2
         },
         "overrides": []
       },
