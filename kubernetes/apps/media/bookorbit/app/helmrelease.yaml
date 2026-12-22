@@ -168,6 +168,10 @@ spec:
             port: 8080
     route:
       app:
+        # The hostname is public on purpose (see the public route), so the internal
+        # "no public DNS record" check can never pass
+        annotations:
+          gatus.home-operations.com/enabled: "false"
         hostnames:
           - "{{ .Release.Name }}.chillincool.net"
         parentRefs:
