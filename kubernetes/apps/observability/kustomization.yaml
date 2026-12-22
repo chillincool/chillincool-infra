@@ -11,6 +11,7 @@ resources:
   - ./namespace.yaml
   - ./alert-triage/ks.yaml
   - ./blackbox-exporter/ks.yaml
+  - ./cloudflare-exporter/ks.yaml
   - ./fluent-bit/ks.yaml
   - ./gatus/ks.yaml
   - ./goldilocks/ks.yaml

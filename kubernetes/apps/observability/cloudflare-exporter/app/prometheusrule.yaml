@@ -1,0 +1,48 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas-cvg.pages.dev/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cloudflare-exporter-rules
+spec:
+  groups:
+    - name: cloudflare-r2.rules
+      rules:
+        # Operation counts are today's (UTC) running totals; a month is the average complete day x 30.
+        # Same expressions as the R2 row on the Home dashboard.
+        - alert: R2StorageNearFreeTier
+          expr: |-
+            sum(cloudflare_r2_storage_total_bytes) > 8e9
+          for: 6h
+          annotations:
+            summary: >-
+              R2 storage is {{ $value | humanize1024 }}B; the free tier is 10 GB-month
+          labels:
+            severity: warning
+        - alert: R2ClassAOpsNearFreeTier
+          expr: |-
+            avg_over_time((sum(max_over_time(cloudflare_r2_operation_count{operation!~"HeadBucket|HeadObject|GetObject|UsageSummary|GetBucketEncryption|GetBucketLocation|GetBucketCors|GetBucketLifecycleConfiguration|Delete.*|AbortMultipartUpload"}[1d])))[7d:1d]) * 30 > 8e5
+          for: 6h
+          annotations:
+            summary: >-
+              R2 Class A operations are on track for {{ $value | humanize }} this month; 1M are free
+          labels:
+            severity: warning
+        - alert: R2ClassBOpsNearFreeTier
+          expr: |-
+            avg_over_time((sum(max_over_time(cloudflare_r2_operation_count{operation=~"HeadBucket|HeadObject|GetObject|UsageSummary|GetBucketEncryption|GetBucketLocation|GetBucketCors|GetBucketLifecycleConfiguration"}[1d])))[7d:1d]) * 30 > 8e6
+          for: 6h
+          annotations:
+            summary: >-
+              R2 Class B operations are on track for {{ $value | humanize }} this month; 10M are free
+          labels:
+            severity: warning
+        - alert: R2UsageUnknown
+          expr: |-
+            absent(cloudflare_r2_storage_total_bytes)
+          for: 2h
+          annotations:
+            summary: >-
+              No R2 usage data for 2 hours; check cloudflare-exporter (token or IP filter)
+          labels:
+            severity: warning

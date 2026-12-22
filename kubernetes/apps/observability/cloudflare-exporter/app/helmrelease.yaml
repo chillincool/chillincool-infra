@@ -1,0 +1,73 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cloudflare-exporter
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: cloudflare-exporter
+  interval: 1h
+  values:
+    # Only here for R2 usage (CNPG backups) on the Home dashboard. The token is account-scoped
+    # with Account Analytics: Read, so zone and tunnel metrics stay empty.
+    controllers:
+      cloudflare-exporter:
+        strategy: RollingUpdate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/lablabs/cloudflare-exporter
+              tag: 0.5.0@sha256:09d737553c504542df8f5400f93a9d59a3195fd3f391a19b074fe231302e1e93
+            env:
+              CF_ACCOUNTS: 80035b568c77008106a1c2320cb9b69d
+              LISTEN: ":8080"
+              # R2 numbers are daily totals; no need to query Cloudflare every minute
+              SCRAPE_INTERVAL: 300
+              LOG_LEVEL: warn
+            envFrom:
+              - secretRef:
+                  name: cloudflare-exporter-secret
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /metrics
+                    port: &port 8080
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness: *probes
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: ["ALL"]}
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+    service:
+      app:
+        ports:
+          http:
+            port: *port
+    serviceMonitor:
+      app:
+        endpoints:
+          - port: http
+            scheme: http
+            path: /metrics
+            interval: 5m
+            scrapeTimeout: 30s
