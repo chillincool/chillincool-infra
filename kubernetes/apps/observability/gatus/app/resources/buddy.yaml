@@ -14,22 +14,13 @@ alerting:
     user-key: ${BUDDY_PUSHOVER_USER_KEY}
 
 endpoints:
-  - name: Ping
-    group: buddy
-    url: icmp://${BUDDY_DDNS_HOSTNAME}
-    interval: 1m
-    ui:
-      hide-url: true
-      hide-hostname: true
-    conditions:
-      - "[CONNECTED] == true"
-    alerts:
-      - type: pushover
-
   - name: Status Page
     group: buddy
     url: https://${BUDDY_STATUS_HOSTNAME}
     interval: 1m
+    # Public DNS: the FortiGate's local chillincool.net zone has no record for it
+    client:
+      dns-resolver: tcp://1.1.1.1:53
     ui:
       hide-url: true
       hide-hostname: true
