@@ -36,3 +36,22 @@ spec:
                 valueType: StringArray
                 values:
                   - access
+---
+# yaml-language-server: $schema=https://kubernetes-schemas-cvg.pages.dev/gateway.envoyproxy.io/securitypolicy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: victoria-logs-journald
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: victoria-logs-journald
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: router
+        action: Allow
+        principal:
+          clientCIDRs:
+            - 172.16.60.1/32

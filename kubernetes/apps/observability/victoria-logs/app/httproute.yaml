@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas-cvg.pages.dev/gateway.networking.k8s.io/httproute_v1.json
+# Lets the router (control) send its journal. Write-only path, and securitypolicy.yaml limits who can use it
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: victoria-logs-journald
+  annotations:
+    gatus.home-operations.com/enabled: "false"
+spec:
+  hostnames:
+    - victoria-logs.chillincool.net
+  parentRefs:
+    - name: envoy-internal
+      namespace: network
+  rules:
+    - backendRefs:
+        - name: victoria-logs-server
+          port: 9428
+      matches:
+        - method: POST
+          path:
+            type: Exact
+            value: /insert/journald/upload
