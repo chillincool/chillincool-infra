@@ -12,6 +12,7 @@ configMapGenerator:
     files:
       - home.json=./resources/home.json
       - network.json=./resources/network.json
+      - router.json=./resources/router.json
       - security.json=./resources/security.json
       - storage.json=./resources/storage.json
 generatorOptions:
