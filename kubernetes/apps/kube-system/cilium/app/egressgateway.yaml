@@ -46,8 +46,8 @@ spec:
     egressIP: 172.16.60.62
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas-cvg.pages.dev/cilium.io/ciliumegressgatewaypolicy_v2.json
-# Pod IPs are routable, but the FortiGate only allows the node subnet into other VLANs.
-# LAN monitoring (incl. the NFS probe nfs-scaler depends on) keeps using the node IP.
+# LAN monitoring (incl. the NFS probe nfs-scaler depends on) always uses the node IP, which the router
+# allows into other VLANs. Masquerading does the same for other pods; this holds if it is ever turned off.
 apiVersion: cilium.io/v2
 kind: CiliumEgressGatewayPolicy
 metadata:

@@ -1,7 +1,7 @@
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas-cvg.pages.dev/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
-# Pod IPs are routable from the LAN (advertised over BGP), which
-# lets a client skip Envoy and its Keycloak check by connecting to a pod IP directly. Only pods
+# Pod IPs are not advertised outside the cluster, but a client with a route to one could
+# skip Envoy and its Keycloak check by connecting to it directly. Only pods
 # behind a LoadBalancer accept connections from outside the cluster. Replies to connections pods
 # open themselves are unaffected, and nothing is denied between pods.
 apiVersion: cilium.io/v2
