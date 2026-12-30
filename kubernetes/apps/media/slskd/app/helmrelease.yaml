@@ -97,6 +97,7 @@ spec:
             port: *port
       soulseek:
         type: LoadBalancer
+        allocateLoadBalancerNodePorts: false
         annotations:
           lbipam.cilium.io/ips: 10.60.60.62
         externalTrafficPolicy: Local

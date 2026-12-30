@@ -67,6 +67,7 @@ metadata:
     lbipam.cilium.io/ips: 10.60.60.120
 spec:
   type: LoadBalancer
+  allocateLoadBalancerNodePorts: false
   externalTrafficPolicy: Local
   selector:
     k8s-app: kube-apiserver

@@ -67,6 +67,7 @@ spec:
     service:
       app:
         type: LoadBalancer
+        allocateLoadBalancerNodePorts: false
         annotations:
           lbipam.cilium.io/ips: 10.60.60.60
         externalTrafficPolicy: Local

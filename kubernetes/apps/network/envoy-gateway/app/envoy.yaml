@@ -22,6 +22,7 @@ spec:
             limits:
               memory: 512Mi
       envoyService:
+        allocateLoadBalancerNodePorts: false
         externalTrafficPolicy: Local
   shutdown:
     drainTimeout: 180s
@@ -215,6 +216,7 @@ metadata:
     lbipam.cilium.io/ips: 10.60.60.52
 spec:
   type: LoadBalancer
+  allocateLoadBalancerNodePorts: false
   externalTrafficPolicy: Local
   selector:
     app.kubernetes.io/component: proxy
@@ -245,6 +247,7 @@ metadata:
     lbipam.cilium.io/ips: 10.60.60.53
 spec:
   type: LoadBalancer
+  allocateLoadBalancerNodePorts: false
   externalTrafficPolicy: Local
   selector:
     app.kubernetes.io/component: proxy
@@ -275,6 +278,7 @@ metadata:
     lbipam.cilium.io/ips: 10.60.60.54
 spec:
   type: LoadBalancer
+  allocateLoadBalancerNodePorts: false
   externalTrafficPolicy: Local
   selector:
     app.kubernetes.io/component: proxy
@@ -305,6 +309,7 @@ metadata:
     lbipam.cilium.io/ips: 10.60.60.55
 spec:
   type: LoadBalancer
+  allocateLoadBalancerNodePorts: false
   externalTrafficPolicy: Local
   selector:
     app.kubernetes.io/component: proxy
@@ -335,6 +340,7 @@ metadata:
     lbipam.cilium.io/ips: 10.60.60.56
 spec:
   type: LoadBalancer
+  allocateLoadBalancerNodePorts: false
   externalTrafficPolicy: Local
   selector:
     app.kubernetes.io/component: proxy
@@ -365,6 +371,7 @@ metadata:
     lbipam.cilium.io/ips: 10.60.60.57
 spec:
   type: LoadBalancer
+  allocateLoadBalancerNodePorts: false
   externalTrafficPolicy: Local
   selector:
     app.kubernetes.io/component: proxy
@@ -395,6 +402,7 @@ metadata:
     lbipam.cilium.io/ips: 10.60.60.58
 spec:
   type: LoadBalancer
+  allocateLoadBalancerNodePorts: false
   externalTrafficPolicy: Local
   selector:
     app.kubernetes.io/component: proxy
@@ -425,6 +433,7 @@ metadata:
     lbipam.cilium.io/ips: 10.60.60.59
 spec:
   type: LoadBalancer
+  allocateLoadBalancerNodePorts: false
   externalTrafficPolicy: Local
   selector:
     app.kubernetes.io/component: proxy
