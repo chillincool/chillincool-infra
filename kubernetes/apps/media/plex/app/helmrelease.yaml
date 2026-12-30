@@ -22,7 +22,8 @@ spec:
             env:
               TZ: America/Chicago
               PLEX_ADVERTISE_URL: https://plex.chillincool.net:443,http://10.60.60.60:32400,http://plex.media.svc.cluster.local:32400
-              PLEX_NO_AUTH_NETWORKS: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+              # Clears the saved list of networks that skip login; dropping PLEX_NO_AUTH_NETWORKS alone would leave it in place
+              PLEX_PREFERENCE_ALLOWED_NETWORKS: allowedNetworks=
             probes:
               liveness: &probes
                 enabled: true
