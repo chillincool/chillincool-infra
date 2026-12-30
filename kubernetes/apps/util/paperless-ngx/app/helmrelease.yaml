@@ -161,10 +161,6 @@ spec:
         hostnames:
           - paperless.chillincool.net
         parentRefs:
-          # Remove once DNS points at 10.60.60.57
-          - name: envoy-internal
-            namespace: network
-            sectionName: https
           - name: envoy-internal
             namespace: network
             sectionName: paperless

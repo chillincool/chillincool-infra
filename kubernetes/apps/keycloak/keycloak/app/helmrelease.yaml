@@ -122,10 +122,6 @@ spec:
         parentRefs:
           - name: envoy-external
             namespace: network
-          # Remove once DNS points at 10.60.60.52
-          - name: envoy-internal
-            namespace: network
-            sectionName: https
           - name: envoy-internal
             namespace: network
             sectionName: login

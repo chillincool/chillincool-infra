@@ -66,10 +66,6 @@ spec:
         hostnames:
           - "{{ .Release.Name }}.chillincool.net"
         parentRefs:
-          # Remove once DNS points at 10.60.60.53
-          - name: envoy-internal
-            namespace: network
-            sectionName: https
           - name: envoy-internal
             namespace: network
             sectionName: seerr
