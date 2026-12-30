@@ -65,7 +65,7 @@
         "h": 4
       },
       "id": 2,
-      "description": "New IoT internet connections that only the catch-all (FG 39) allowed.",
+      "description": "New IoT internet connections that only the catch-all rule allowed.",
       "datasource": {
         "type": "victoriametrics-logs-datasource",
         "uid": "${datasource}"
@@ -76,7 +76,7 @@
             "type": "victoriametrics-logs-datasource",
             "uid": "${datasource}"
           },
-          "expr": "_HOSTNAME:control SYSLOG_IDENTIFIER:kernel \"FG39\" | stats count() hits",
+          "expr": "_HOSTNAME:control SYSLOG_IDENTIFIER:kernel (\"iot-to-internet-other\" or \"FG39\") | stats count() hits",
           "queryType": "stats",
           "refId": "A",
           "legendFormat": ""
@@ -138,7 +138,7 @@
             "type": "victoriametrics-logs-datasource",
             "uid": "${datasource}"
           },
-          "expr": "_HOSTNAME:control SYSLOG_IDENTIFIER:kernel \"FG39\" | extract \" SRC=<src> DST=<dst> LEN=\" | extract \" DPT=<port> \" | filter dst:in(\"8.8.8.8\",\"8.8.4.4\",\"1.1.1.1\",\"1.0.0.1\",\"9.9.9.9\",\"149.112.112.112\",\"45.90.28.0\",\"45.90.30.0\") port:in(\"443\",\"853\") | stats count() hits",
+          "expr": "_HOSTNAME:control SYSLOG_IDENTIFIER:kernel (\"iot-to-internet-other\" or \"FG39\") | extract \" SRC=<src> DST=<dst> LEN=\" | extract \" DPT=<port> \" | filter dst:in(\"8.8.8.8\",\"8.8.4.4\",\"1.1.1.1\",\"1.0.0.1\",\"9.9.9.9\",\"149.112.112.112\",\"45.90.28.0\",\"45.90.30.0\") port:in(\"443\",\"853\") | stats count() hits",
           "queryType": "stats",
           "refId": "A",
           "legendFormat": ""
@@ -326,7 +326,7 @@
         "h": 9
       },
       "id": 7,
-      "description": "FG 39 hits per device over time.",
+      "description": "Catch-all rule hits per device over time.",
       "datasource": {
         "type": "victoriametrics-logs-datasource",
         "uid": "${datasource}"
@@ -337,7 +337,7 @@
             "type": "victoriametrics-logs-datasource",
             "uid": "${datasource}"
           },
-          "expr": "_HOSTNAME:control SYSLOG_IDENTIFIER:kernel \"FG39\" | extract \" SRC=<src> DST=<dst> LEN=\" | extract \" DPT=<port> \" | stats by (src) count() hits",
+          "expr": "_HOSTNAME:control SYSLOG_IDENTIFIER:kernel (\"iot-to-internet-other\" or \"FG39\") | extract \" SRC=<src> DST=<dst> LEN=\" | extract \" DPT=<port> \" | stats by (src) count() hits",
           "queryType": "statsRange",
           "refId": "A",
           "legendFormat": "{{src}}"
@@ -394,7 +394,7 @@
             "type": "victoriametrics-logs-datasource",
             "uid": "${datasource}"
           },
-          "expr": "_HOSTNAME:control SYSLOG_IDENTIFIER:kernel \"FG39\" | extract \" SRC=<src> DST=<dst> LEN=\" | extract \" DPT=<port> \" | stats by (src, dst, port) count() hits | sort by (hits desc) | limit 50",
+          "expr": "_HOSTNAME:control SYSLOG_IDENTIFIER:kernel (\"iot-to-internet-other\" or \"FG39\") | extract \" SRC=<src> DST=<dst> LEN=\" | extract \" DPT=<port> \" | stats by (src, dst, port) count() hits | sort by (hits desc) | limit 50",
           "queryType": "stats",
           "refId": "A",
           "legendFormat": ""
@@ -634,7 +634,7 @@
     },
     {
       "type": "row",
-      "title": "Allowed traffic, by policy",
+      "title": "Allowed traffic, by rule",
       "gridPos": {
         "x": 0,
         "y": 33,
@@ -647,7 +647,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Allowed, by policy",
+      "title": "Allowed, by rule",
       "gridPos": {
         "x": 0,
         "y": 34,
@@ -655,7 +655,7 @@
         "h": 10
       },
       "id": 14,
-      "description": "New connections per policy that has logging on: 5, 7, 20, 22, 24, 38, 39 and 40.",
+      "description": "New connections per rule that has logging on. FG names are from before 2026-12-30.",
       "datasource": {
         "type": "victoriametrics-logs-datasource",
         "uid": "${datasource}"
@@ -666,10 +666,10 @@
             "type": "victoriametrics-logs-datasource",
             "uid": "${datasource}"
           },
-          "expr": "_HOSTNAME:control SYSLOG_IDENTIFIER:kernel _msg:~\"^FG[0-9]+ IN=\" | extract \"FG<rule> IN=<in> OUT=<out> \" | extract \" SRC=<src> DST=<dst> LEN=\" | extract \" DPT=<port> \" | stats by (rule) count() hits",
+          "expr": "_HOSTNAME:control SYSLOG_IDENTIFIER:kernel _msg:~\"^[A-Za-z0-9-]+ IN=\" | extract \"<rule> IN=<in> OUT=<out> \" | extract \" SRC=<src> DST=<dst> LEN=\" | extract \" DPT=<port> \" | stats by (rule) count() hits",
           "queryType": "statsRange",
           "refId": "A",
-          "legendFormat": "FG {{rule}}"
+          "legendFormat": "{{rule}}"
         }
       ],
       "fieldConfig": {
@@ -712,7 +712,7 @@
         "h": 10
       },
       "id": 15,
-      "description": "The 100 most common. Filter by policy with the column menu.",
+      "description": "The 100 most common. Filter by rule with the column menu.",
       "datasource": {
         "type": "victoriametrics-logs-datasource",
         "uid": "${datasource}"
@@ -723,7 +723,7 @@
             "type": "victoriametrics-logs-datasource",
             "uid": "${datasource}"
           },
-          "expr": "_HOSTNAME:control SYSLOG_IDENTIFIER:kernel _msg:~\"^FG[0-9]+ IN=\" | extract \"FG<rule> IN=<in> OUT=<out> \" | extract \" SRC=<src> DST=<dst> LEN=\" | extract \" DPT=<port> \" | stats by (rule, src, dst, port) count() hits | sort by (hits desc) | limit 100",
+          "expr": "_HOSTNAME:control SYSLOG_IDENTIFIER:kernel _msg:~\"^[A-Za-z0-9-]+ IN=\" | extract \"<rule> IN=<in> OUT=<out> \" | extract \" SRC=<src> DST=<dst> LEN=\" | extract \" DPT=<port> \" | stats by (rule, src, dst, port) count() hits | sort by (hits desc) | limit 100",
           "queryType": "stats",
           "refId": "A",
           "legendFormat": ""
@@ -745,7 +745,7 @@
               "Time": true
             },
             "renameByName": {
-              "rule": "Policy",
+              "rule": "Rule",
               "src": "From",
               "dst": "To",
               "port": "Port",
