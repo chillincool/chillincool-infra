@@ -65,9 +65,8 @@ spec:
       app:
         hostnames:
           - "{{ .Release.Name }}.chillincool.net"
-          - requests.chillincool.net
         parentRefs:
-          # Remove once DNS points at 10.60.60.53, with requests.chillincool.net above
+          # Remove once DNS points at 10.60.60.53
           - name: envoy-internal
             namespace: network
             sectionName: https

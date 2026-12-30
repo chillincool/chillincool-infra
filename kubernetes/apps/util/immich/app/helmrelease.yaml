@@ -62,8 +62,13 @@ spec:
           hostnames:
             - immich.chillincool.net
           parentRefs:
+            # Remove once DNS points at 10.60.60.56
             - name: envoy-internal
               namespace: network
+              sectionName: https
+            - name: envoy-internal
+              namespace: network
+              sectionName: immich
 
     machine-learning:
       enabled: true

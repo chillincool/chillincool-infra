@@ -106,8 +106,13 @@ spec:
         hostnames:
           - irc.chillincool.net
         parentRefs:
+          # Remove once DNS points at 10.60.60.58
           - name: envoy-internal
             namespace: network
+            sectionName: https
+          - name: envoy-internal
+            namespace: network
+            sectionName: irc
         rules:
           # gamja only serves static files; the WebSocket goes straight to soju
           - matches:

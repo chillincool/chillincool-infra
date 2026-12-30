@@ -66,8 +66,13 @@ spec:
       hostnames:
         - tilegate.chillincool.net
       parentRefs:
+        # Remove once DNS points at 10.60.60.59
         - name: envoy-internal
           namespace: network
+          sectionName: https
+        - name: envoy-internal
+          namespace: network
+          sectionName: tilegate
     # A tile shows when the user holds one of its roles on that app's Keycloak
     # client. The roles arrive under resource_access.<client>.roles because the
     # tilegate client has Full scope allowed on and keeps the built-in roles scope.
