@@ -5,6 +5,8 @@ kind: Kustomization
 metadata:
   name: audiomuse
 spec:
+  components:
+    - ../../../../components/cnpg-netpol
   dependsOn:
     - name: cloudnative-pg
       namespace: cloudnative-pg

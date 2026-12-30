@@ -6,6 +6,7 @@ metadata:
   name: tilegate
 spec:
   components:
+    - ../../../../components/cnpg-netpol
     - ../../../../components/oidc
   dependsOn:
     - name: cloudnative-pg
