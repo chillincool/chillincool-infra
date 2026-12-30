@@ -57,8 +57,8 @@
     },
     {
       "type": "stat",
-      "title": "BGP to FortiGate",
-      "description": "Cilium's BGP session with the FortiGate. If it drops, every LoadBalancer IP (gateways, Plex, k8s.chillincool.net) becomes unreachable from the LAN.",
+      "title": "BGP to router",
+      "description": "Cilium's BGP session with the router. If it drops, every LoadBalancer IP (gateways, Plex, k8s.chillincool.net) becomes unreachable from the LAN.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -143,7 +143,7 @@
     {
       "type": "stat",
       "title": "Routes advertised",
-      "description": "Prefixes Cilium advertises to the FortiGate: LoadBalancer IPs and the pod CIDR.",
+      "description": "Prefixes Cilium advertises to the router: one /32 per LoadBalancer IP.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"

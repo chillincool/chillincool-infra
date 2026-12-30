@@ -18,7 +18,7 @@ endpoints:
     group: buddy
     url: https://${BUDDY_STATUS_HOSTNAME}
     interval: 1m
-    # Public DNS: the FortiGate's local chillincool.net zone has no record for it
+    # Public DNS: the router's local chillincool.net zone has no record for it
     client:
       dns-resolver: tcp://1.1.1.1:53
     ui:

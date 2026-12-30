@@ -201,12 +201,6 @@ spec:
           category: Infrastructure
           claim: resource_access.synology.roles
           roles: [access]
-        - name: FortiGate
-          url: https://fw.chillincool.net
-          icon: di:fortinet
-          category: Infrastructure
-          claim: 'resource_access.http://fw\.chillincool\.net/metadata/.roles'
-          roles: [access]
         - name: Tailscale
           url: https://login.tailscale.com/admin
           icon: di:tailscale
