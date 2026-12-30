@@ -6,6 +6,7 @@ metadata:
   name: paperless-ngx
 spec:
   components:
+    - ../../../../components/cnpg-netpol
     # - ../../../../components/nfs-scaler
     - ../../../../components/volsync
   dependsOn:

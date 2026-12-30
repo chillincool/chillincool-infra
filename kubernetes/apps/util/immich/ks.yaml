@@ -6,6 +6,7 @@ metadata:
   name: immich
 spec:
   components:
+    - ../../../../components/cnpg-netpol
     - ../../../../components/volsync
   dependsOn:
     - name: cloudnative-pg
