@@ -115,6 +115,49 @@ spec:
         certificateRefs:
           - kind: Secret
             name: chillincool-net-tls
+    # Apps other people use get their own IP: a listener here on its own port, plus a Service below
+    # that maps 443 on that IP to it. The hostname keeps every other route off the listener.
+    - name: seerr
+      hostname: seerr.chillincool.net
+      protocol: HTTPS
+      port: 8444
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: chillincool-net-tls
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: envoy-seerr
+  annotations:
+    external-dns.kubernetes.io/hostname: seerr.chillincool.net
+    lbipam.cilium.io/ips: 10.60.60.53
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector:
+    app.kubernetes.io/component: proxy
+    app.kubernetes.io/managed-by: envoy-gateway
+    app.kubernetes.io/name: envoy
+    gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+    gateway.envoyproxy.io/owning-gateway-namespace: network
+  ports:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: 10080
+    - name: https
+      port: 443
+      protocol: TCP
+      targetPort: 8444
+    - name: https-h3
+      port: 443
+      protocol: UDP
+      targetPort: 8444
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas-cvg.pages.dev/gateway.envoyproxy.io/backendtrafficpolicy_v1alpha1.json
 apiVersion: gateway.envoyproxy.io/v1alpha1
@@ -158,6 +201,34 @@ spec:
   targetSelectors:
     - group: gateway.networking.k8s.io
       kind: Gateway
+  tcpKeepalive: {}
+  tls:
+    minVersion: "1.2"
+    alpnProtocols:
+      - h2
+      - http/1.1
+---
+# yaml-language-server: $schema=https://kubernetes-schemas-cvg.pages.dev/gateway.envoyproxy.io/clienttrafficpolicy_v1alpha1.json
+# Replaces the policy above on the per-app listeners, so keep the two in step. The only difference
+# is advertisedPort: clients see 443, not the listener's port.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: envoy-apps
+spec:
+  clientIPDetection:
+    xForwardedFor:
+      trustedCIDRs:
+        - 10.42.0.0/16
+  http2:
+    onInvalidMessage: TerminateStream
+  http3:
+    advertisedPort: 443
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: envoy-internal
+      sectionName: seerr
   tcpKeepalive: {}
   tls:
     minVersion: "1.2"
