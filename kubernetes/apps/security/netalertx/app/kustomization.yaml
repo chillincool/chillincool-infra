@@ -6,3 +6,23 @@ resources:
   - ./externalsecret.yaml
   - ./helmrelease.yaml
   - ./ocirepository.yaml
+# NetAlertX's page sends its own API token in the Authorization header, which forwardAccessToken
+# overwrites with the Keycloak token. Read the Keycloak token from its cookie instead. This lives here
+# rather than in ks.yaml because cluster-apps overwrites each Kustomization's spec.patches.
+patches:
+  - patch: |-
+      - op: replace
+        path: /spec/oidc/forwardAccessToken
+        value: false
+      - op: add
+        path: /spec/oidc/cookieNames
+        value:
+          accessToken: netalertx-access-token
+      - op: add
+        path: /spec/jwt/providers/0/extractFrom
+        value:
+          cookies:
+            - netalertx-access-token
+    target:
+      group: gateway.envoyproxy.io
+      kind: SecurityPolicy
